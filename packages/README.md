@@ -1,7 +1,9 @@
-# KS | Translation Packages
+# KS | حزم التعريب
 
-This folder stores signed, tested KS translation packages.
+يضم هذا المجلد حزم KS الموقّعة التي نُشرت بموافقة أصحاب الحقوق، ويحتفظ بالإصدارات السابقة لإتاحة الاستعادة.
 
-Only the repository owner should upload a single prepared `.kspack` file per game after obtaining the required distribution permission. Do not upload game files, private keys, or unapproved packages.
-
-No translation packages are published yet.
+- يُرفع ملف واحد بصيغة `.kspack` لكل نسخة لعبة ولهجة وإصدار، بعد الحصول على حق التوزيع والتحقق من الحزمة.
+- يُحدّث فهرس [الحزم الموقّعة](index.json) تلقائيًا بعد الرفع الناجح؛ لا تعدّل الفهرس يدويًا.
+- تعرض الأداة والموقع أحدث نسخة لكل لهجة مع الاحتفاظ بالإصدارات السابقة. لا تُنزّل جميع النسخ؛ اختر نسخة واحدة.
+- لا ترفع ملفات اللعبة الأصلية أو مفاتيح التوقيع أو ملفاتًا غير مصرح بتوزيعها.
+- التعريب للنصوص فقط، وتظل الأصوات الأصلية كما هي. راجع حدود الاختبار في [الموقع الرسمي](https://khaloshow.github.io/KS-Game-Translator/#games).
