@@ -1,5 +1,6 @@
 """Public-key-only index generator. Never reads a private key or publishes packages."""
-import base64, hashlib, io, json, re, stat, zipfile
+import base64, hashlib, io, json, re, stat, zipfile, unicodedata, urllib.request, urllib.parse
+from html.parser import HTMLParser
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 MAX_PACKAGE=90*1024*1024
@@ -59,15 +60,123 @@ def inspect_container(path,pub):
         if path.name!=(r.get('file') or r['id']+'.kspack'):fail('filename/game mismatch')
         validate_inner(z.read('payload.kspack'),r)
     return env
-def generate(folder,pub):
+def normalized_name(name):
+    return " ".join(unicodedata.normalize('NFC',name).split()).casefold()
+def valid_marker_name(name):
+    if not isinstance(name,str) or not name.strip() or len(name)>160:return False
+    if any(unicodedata.category(c) in ('Cc','Cf') for c in name):return False
+    if '://' in name or '/' in name or '\\' in name or re.search(r'(?i)\b(www\.|https?:|ftp:)',name):return False
+    return True
+def parse_marker(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>512:fail('invalid development marker')
+    if not valid_marker_name(path.stem):fail('invalid marker filename')
+    lines=path.read_text(encoding='utf-8-sig').strip().splitlines()
+    if len(lines)>2:fail('invalid marker lines')
+    name=lines[0].strip() if lines else path.stem
+    if not valid_marker_name(name):fail('invalid marker name')
+    appid=''
+    if len(lines)==2:
+        match=re.fullmatch(r'(?:Steam ID:\s*)?([1-9][0-9]{0,9})',lines[1].strip(),flags=re.I)
+        if not match or not safe_id(match[1]):fail('invalid Steam ID')
+        appid=match[1]
+    return {'name':name,'id':appid,'image':''}
+# Known official title explicitly checked against Steam's current store page.
+VERIFIED_TITLES={'238320':'Outlast'}
+class _SteamTitle(HTMLParser):
+    def __init__(self):super().__init__();self.title=''
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='meta' and a.get('property')=='og:title':self.title=a.get('content','')
+class _SteamSearch(HTMLParser):
+    def __init__(self):super().__init__();self.rows=[];self.appid=None;self.title=None;self.in_title=False
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='a' and 'search_result_row' in a.get('class','').split():
+            appid=a.get('data-ds-appid','')
+            link=urllib.parse.urlparse(a.get('href',''))
+            self.appid=appid if safe_id(appid) and link.scheme=='https' and link.hostname=='store.steampowered.com' and link.path.startswith('/app/'+appid+'/') else None
+            self.title=[];self.in_title=False
+        elif self.appid and tag=='span' and 'title' in a.get('class','').split():
+            self.in_title=True
+    def handle_data(self,data):
+        if self.appid and self.in_title:self.title.append(data)
+    def handle_endtag(self,tag):
+        if tag=='span' and self.in_title:self.in_title=False
+        if tag=='a' and self.appid:
+            self.rows.append((self.appid,''.join(self.title)))
+            self.appid=None;self.title=None;self.in_title=False
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*a,**kw):return None
+def steam_html(url,expected_path):
+    op=urllib.request.build_opener(_NoRedirect())
+    req=urllib.request.Request(url,headers={'User-Agent':'KS public catalog verifier/1.0'})
+    with op.open(req,timeout=6) as response:
+        end=urllib.parse.urlparse(response.geturl())
+        if end.scheme!='https' or end.hostname!='store.steampowered.com' or not end.path.startswith(expected_path):fail('unexpected Steam response')
+        raw=response.read(1024*1024+1)
+        if len(raw)>1024*1024:fail('Steam response too large')
+    return raw.decode('utf-8',errors='replace')
+def resolve_steam(marker):
+    name=normalized_name(marker['name']);appid=marker['id']
+    try:
+        if appid:
+            if not safe_id(appid):return ('','')
+            if normalized_name(VERIFIED_TITLES.get(appid,''))==name:return (appid,ART+appid+'/library_600x900.jpg')
+            parser=_SteamTitle()
+            parser.feed(steam_html('https://store.steampowered.com/app/'+appid+'/?l=english','/app/'+appid+'/'))
+            title=parser.title[:-9] if parser.title.endswith(' on Steam') else parser.title
+            if normalized_name(title)==name:return(appid,ART+appid+'/library_600x900.jpg')
+            return ('','')
+        # Official Steam Store search, games only. Never use fuzzy matches,
+        # arbitrary URLs, non-numeric IDs or ambiguous exact result names.
+        query=urllib.parse.urlencode({'term':marker['name'],'category1':'998','l':'english'})
+        parser=_SteamSearch();parser.feed(steam_html('https://store.steampowered.com/search/?'+query,'/search/'))
+        exact={i for i,title in parser.rows if normalized_name(title)==name}
+        if len(exact)!=1:return ('','')
+        appid=next(iter(exact))
+        return(appid,ART+appid+'/library_600x900.jpg')
+    except Exception:
+        # Offline fallback only for an already explicitly verified official title.
+        known={i for i,title in VERIFIED_TITLES.items() if normalized_name(title)==name and (not appid or appid==i)}
+        if len(known)==1:
+            i=next(iter(known));return(i,ART+i+'/library_600x900.jpg')
+        return ('','')
+def matches_marker(marker,records):
+    name=normalized_name(marker['name'])
+    options=[r for r in records if normalized_name(r['name'])==name and (not marker['id'] or r['id']==marker['id'])]
+    return len(options)==1
+def generate(folder,pub,developing=None,artwork_resolver=resolve_steam):
     paths=sorted(folder.glob('*.kspack'))
     if len(paths)>500:fail('too many games')
     records=[inspect_container(p,pub) for p in paths]
-    ids=[verify_record(e,pub)['id'] for e in records]
+    verified=[verify_record(e,pub) for e in records]
+    ids=[r['id'] for r in verified]
     if len(ids)!=len(set(ids)):fail('multiple files for same game ID; keep one approved package per game')
-    data=json.dumps({'schema':1,'records':records},ensure_ascii=True,separators=(',',':')).encode()+b'\n'
+    markers=[];remove=[];seen=set();lookups=0
+    if developing is not None:
+        markerpaths=sorted(developing.glob('*.txt'))
+        if len(markerpaths)>500:fail('too many developing games')
+        for path in markerpaths:
+            try:m=parse_marker(path)
+            except (ValueError,UnicodeError,OSError) as e:
+                print('Skipped invalid development marker:',path.name, str(e));continue
+            if matches_marker(m,verified):remove.append(path);continue
+            key=(normalized_name(m['name']),m['id'])
+            if key in seen:continue
+            seen.add(key)
+            # Bounded network use: only explicit IDs, max 25 official title checks.
+            if lookups<25:
+                lookups+=1
+                resolved,candidate=artwork_resolver(m)
+                if safe_id(resolved) and (not m['id'] or m['id']==resolved) and candidate==ART+resolved+'/library_600x900.jpg':
+                    m['id']=resolved;m['image']=candidate
+            markers.append(m)
+    data=json.dumps({'schema':1,'records':records,'developing':markers},ensure_ascii=True,separators=(',',':')).encode()+b'\n'
     if len(data)>MAX_INDEX:fail('index too large')
     tmp=folder/'index.json.tmp';tmp.write_bytes(data);tmp.replace(folder/'index.json')
+    # Exact matched marker paths are derived locally from the fixed folder;
+    # never touch an unmatched name, any package, README, or other file.
+    for path in remove:path.unlink()
 if __name__=='__main__':
     repo=Path(__file__).resolve().parents[2]
-    generate(repo/'packages',Path(__file__).with_name('catalog.pub').read_bytes())
+    generate(repo/'packages',Path(__file__).with_name('catalog.pub').read_bytes(),repo/'developing')
