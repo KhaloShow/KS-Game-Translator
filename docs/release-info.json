@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "0.8.0",
+  "size": "7.19 MB",
+  "label": "إصدار رسمي",
+  "system": "Windows 10 / 11 (64-bit)",
+  "download": "https://github.com/KhaloShow/KS-Game-Translator/releases/download/v0.8.0/KS-Game-Translator-Setup-v0.8.0.exe",
+  "notes": [
+    "فصل حزم تعريب الألعاب عن المثبّت",
+    "التحقق من توقيع كتالوج الألعاب والتحديثات",
+    "فحص التحديث التلقائي واليدوي",
+    "حفظ النسخ الاحتياطية واستعادة ملفات اللغة"
+  ],
+  "sha256": "18d61586847e337dec2e46817c396eff83d76d16bff0fb01748e81fc7a37a09f"
+}

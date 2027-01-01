@@ -1,0 +1,4 @@
+# Project-level file. Search-engine robots rules apply at the hosting domain root.
+User-agent: *
+Allow: /
+Sitemap: https://khaloshow.github.io/KS-Game-Translator/sitemap.xml
