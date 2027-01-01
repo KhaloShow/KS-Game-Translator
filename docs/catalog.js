@@ -4,7 +4,9 @@ const raw="https://raw.githubusercontent.com/KhaloShow/KS-Game-Translator/main/"
 const b64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const validID=s=>typeof s==="string"&&/^[1-9][0-9]{0,9}$/.test(s)&&Number(s)<=4294967295;
 const variantNames={"":"العربية","ar-IQ":"العربية (العراق)","ar-SA":"العربية (السعودية)","ar-EG":"العربية (مصر)","ar-AE":"العربية (الإمارات)","ar-KW":"العربية (الكويت)","ar-JO":"العربية (الأردن)","ar-QA":"العربية (قطر)","ar-MA":"العربية (المغرب)","ar-LB":"العربية (لبنان)","ar-SY":"العربية (سوريا)","ar-OM":"العربية (عُمان)","ar-BH":"العربية (البحرين)","ar-DZ":"العربية (الجزائر)","ar-TN":"العربية (تونس)","ar-PS":"العربية (فلسطين)","ar-YE":"العربية (اليمن)","ar-LY":"العربية (ليبيا)","ar-SD":"العربية (السودان)","ar-MR":"العربية (موريتانيا)"};
-const validVersion=s=>typeof s==="string"&&/^[0-9][A-Za-z0-9._-]{0,31}$/.test(s)&&!s.includes("..");
+const versionKey=s=>{if(typeof s!=="string"||s.length>32||!/^(0|[1-9][0-9]{0,5})(\.(0|[1-9][0-9]{0,5})){1,3}(b|-beta(\.(0|[1-9][0-9]{0,5}))?|-rc(\.(0|[1-9][0-9]{0,5}))?)?$/.test(s))return null;let core=s,stage=2,pre=0;if(s.endsWith("b")){core=s.slice(0,-1);stage=0}else if(s.includes("-")){let suffix;[core,suffix]=s.split("-");const p=suffix.split(".");stage=p[0]==="beta"?0:1;pre=Number(p[1]||0)}const n=core.split(".").map(Number);while(n.length<4)n.push(0);return [...n,stage,pre]};
+const validVersion=s=>versionKey(s)!==null;
+const versionCompare=(a,b)=>{const x=versionKey(a),y=versionKey(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n;};
 function valid(g){
  if(!g||g.schema!==1||!validID(g.id)||!validVersion(g.version)||typeof g.name!=="string"||!g.name.trim()||Array.from(g.name).length>160||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/u.test(g.name)||!Number.isSafeInteger(g.size)||g.size<=0||g.size>90*1024*1024||typeof g.sha256!=="string"||!(/^[a-f0-9]{64}$/).test(g.sha256)||typeof g.adapter!=="string"||!(/^[a-z0-9][a-z0-9-]{0,63}$/).test(g.adapter))return false;
@@ -61,15 +63,16 @@ function card(g,published=true,stale=false){
  const h=text("h3",g.name);h.dir="auto";content.append(status,h);
  if(published){
   const variants=g.variants||[g],regional=variants.filter(v=>v.variant),legacy=variants.filter(v=>!v.variant);
-  const shown=regional.length?regional:legacy;
+  const choices=regional.length?regional:legacy, newest=new Map();for(const v of choices){const k=v.variant||"",prev=newest.get(k);if(!prev||versionCompare(v.version,prev.version)>0)newest.set(k,v)}const shown=[...newest.values()].sort((a,b)=>(a.variant||"").localeCompare(b.variant||""));const historical=choices.filter(v=>newest.get(v.variant||"")!==v);
   content.append(text("p",regional.length?"اختر النسخة المناسبة من داخل أداة KS.":"تعريب النصوص باللغة العربية في أداة KS."));
   const list=document.createElement("ul");list.className="library-variants";list.setAttribute("aria-label","النسخ المتاحة");
   for(const v of shown){
    const li=document.createElement("li");li.className="library-variant";
    const name=text("strong",variantLabel(v.variant||""));const version=text("bdi","v"+v.version,"variant-version");
    li.append(name,version);
+   if(historical.some(x=>x.variant===v.variant)){li.append(text("small","الإصدار الأحدث","library-beta"));}
    const firstIraqiBeta=g.id==="238320"&&["ar-IQ","ar-SA"].includes(v.variant)&&v.version==="0.6", secondSaudiBeta=g.id==="414700"&&v.variant==="ar-SA"&&v.version==="0.1";
-   if(firstIraqiBeta||secondSaudiBeta){
+   if(firstIraqiBeta||secondSaudiBeta||(g.id==="414700"&&v.variant==="ar-IQ"&&v.version==="0.2")){
     const beta=text("small","نسخة تجريبية · اختُبرت القائمة الرئيسية","library-beta");
     beta.title="تم فحص النصوص وبصمات الملفات واختبار بدء اللعبة والقائمة الرئيسية؛ لم يُختبر اللعب الكامل.";
     const notice=text("a","ترخيص الخط","font-notice");notice.href="https://github.com/KhaloShow/KS-Game-Translator/blob/main/OUTLAST-FONT-NOTICE.txt";notice.target="_blank";notice.rel="noopener noreferrer";
@@ -78,6 +81,7 @@ function card(g,published=true,stale=false){
    list.append(li);
   }
   content.append(list,text("span","افتح مكتبة KS لتثبيت الحزمة المتوافقة فقط.","locked"));
+  if(historical.length){const older=document.createElement("details");older.className="legacy-details";older.append(text("summary","إصدارات سابقة محفوظة"));for(const v of historical){const row=document.createElement("div");row.className="legacy-row";row.append(text("span",variantLabel(v.variant||"")),text("bdi","v"+v.version));if(v.file){const a=text("a","ملف الاستعادة السابق");a.href=raw+"packages/"+v.file;a.target="_blank";a.rel="noopener noreferrer";row.append(a)}older.append(row)}content.append(older)}
   if(regional.length&&legacy.length){
    const old=document.createElement("details");old.className="legacy-details";
    old.append(text("summary","النسخة العربية السابقة"));
@@ -167,7 +171,7 @@ async function run(){
   const ix=await get();
   if(ix.schema!==1||!Array.isArray(ix.records)||ix.records.length>500)throw Error("bad index");
   const verified=await Promise.all(ix.records.map(e=>verify(e,key)));
-  const seen=new Set(),names=new Map();for(const g of verified){const k=g.id+"|"+(g.variant||"");if(!valid(g)||seen.has(k)||(names.has(g.id)&&names.get(g.id)!==norm(g.name)))throw Error("bad record");seen.add(k);names.set(g.id,norm(g.name));}
+  const seen=new Set(),names=new Map();for(const g of verified){const k=g.id+"|"+(g.variant||"")+"|"+(versionKey(g.version)||[]).join(".");if(!valid(g)||seen.has(k)||(names.has(g.id)&&names.get(g.id)!==norm(g.name)))throw Error("bad record");seen.add(k);names.set(g.id,norm(g.name));}
   const pending=ix.developing===undefined?[]:ix.developing;
   if(!Array.isArray(pending)||pending.length>500||pending.some(g=>!validDevelopment(g)))throw Error("bad development list");
   const markers=new Set(),activePending=[];
