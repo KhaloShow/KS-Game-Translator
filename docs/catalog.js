@@ -28,25 +28,34 @@ async function verify(e,key){
  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(p));
 }
 async function get(){
- // A fresh query token prevents edge-cache reuse after owner uploads/removes
- // a package. No game names, local data or credentials are sent.
- const url=new URL(raw+"packages/index.json");
- url.searchParams.set("ks",String(Date.now()));
+ // GitHub raw CDN can retain an outdated main-branch file even with a
+ // cache-busting query. The public Contents API returns the exact current
+ // branch metadata and content without authentication or user data.
+ const url="https://api.github.com/repos/KhaloShow/KS-Game-Translator/contents/packages/index.json?ref=main";
  const r=await fetch(url,{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error("unavailable");
- const length=Number(r.headers.get("content-length")||0);if(length>2*1024*1024)throw Error("catalog too large");
- const body=await r.text();if(body.length>2*1024*1024)throw Error("catalog too large");
- return JSON.parse(body);
+ const length=Number(r.headers.get("content-length")||0);
+ if(length>2*1024*1024)throw Error("catalog response too large");
+ const body=await r.text();if(body.length>2*1024*1024)throw Error("catalog response too large");
+ const m=JSON.parse(body);
+ if(m.path!=="packages/index.json"||m.name!=="index.json"||m.type!=="file"||m.encoding!=="base64"||!Number.isSafeInteger(m.size)||m.size<1||m.size>1024*1024||typeof m.content!=="string"||!(/^[a-f0-9]{40}$/).test(m.sha||""))throw Error("unexpected index metadata");
+ const bytes=b64(m.content.replace(/\s/g,""));
+ if(bytes.length!==m.size)throw Error("index byte length mismatch");
+ const prefix=new TextEncoder().encode("blob "+bytes.length+"\0"),blob=new Uint8Array(prefix.length+bytes.length);
+ blob.set(prefix,0);blob.set(bytes,prefix.length);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",blob)),n=>n.toString(16).padStart(2,"0")).join("");
+ if(hash!==m.sha)throw Error("index blob hash mismatch");
+ return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 }
-function card(g,published=true){
+function card(g,published=true,stale=false){
  const item=document.createElement("article");item.className="game";
- const visual=document.createElement("div");visual.className="game-art";visual.append(text("span","", "game-rings"),text("span","🎮"),text("i",published?"متاح":"قيد التطوير"));
+ const visual=document.createElement("div");visual.className="game-art";visual.append(text("span","", "game-rings"),text("span","🎮"),text("i",published?"متاح":stale?"بيانات قديمة":"قيد التطوير"));
  if(g.image){
   const img=document.createElement("img");img.className="catalog-cover";img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.image;visual.append(img);
  }
  const content=document.createElement("div");content.className="game-content";
- const status=text("span","", "status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":" قيد التطوير"));
- const h=text("h3",g.name);h.dir="auto";const p=text("p",published?"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة.":"نعمل على تجهيز التعريب واختباره.");
+ const status=text("span","", "status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
+ const h=text("h3",g.name);h.dir="auto";const p=text("p",published?"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة.":stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
  content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));item.append(visual,content);return item;
 }
 function empty(title,description){
@@ -69,6 +78,21 @@ function display(games,developing=[],error=false){
  if(!games.length&&!developing.length){grid.replaceChildren(empty("لا توجد ألعاب مدرجة حالياً","ستظهر هنا الألعاب قيد التطوير والحزم المعتمدة بعد إضافتها."));return;}
  grid.replaceChildren(...games.map(g=>card(g,true)),...developing.map(g=>card(g,false)));
 }
+async function staleFallback(){
+ // A stale raw CDN response is NEVER sufficient to show a public package
+ // as available. Only well-formed pending marker metadata may be displayed
+ // as explicitly outdated, with no downloadable links.
+ try{
+  const r=await fetch(raw+"packages/index.json",{credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)});
+  if(!r.ok)throw Error();
+  const length=Number(r.headers.get("content-length")||0);if(length>1024*1024)throw Error();
+  const body=await r.text();if(body.length>1024*1024)throw Error();
+  const ix=JSON.parse(body);if(ix.schema!==1||!Array.isArray(ix.developing)||ix.developing.length>500||ix.developing.some(g=>!validDevelopment(g)))throw Error();
+  const pending=ix.developing,summary=document.getElementById("catalog-summary"),grid=document.getElementById("game-catalog");
+  summary.replaceChildren(text("span","— ألعاب قيد التطوير"),text("span","— حزم متاحة للتنزيل العام"));
+  grid.replaceChildren(empty("تعذّر التحقق من آخر تحديث","تُعرض معلومات التطوير الاحتياطية فقط، وقد تكون قديمة. لا تُعرض الحزم المتاحة حتى يتم التحقق من القائمة الحديثة."),...pending.map(g=>card(g,false,true)));
+ }catch{display([],[],true)}
+}
 let busy=false,last=0;
 async function run(){
  if(busy||document.hidden)return;
@@ -90,10 +114,10 @@ async function run(){
    if(matches.length!==1)activePending.push(g);
   }
   display(verified,activePending);
- }catch{display([],[],true)}finally{busy=false}
+ }catch{await staleFallback()}finally{busy=false}
 }
 run();
-window.addEventListener("pageshow",e=>{if(e.persisted)run()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>15000)run()});
-window.setInterval(()=>{if(!document.hidden&&Date.now()-last>60000)run()},65000);
+window.addEventListener("pageshow",e=>{if(e.persisted&&Date.now()-last>300000)run()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>300000)run()});
+window.setInterval(()=>{if(!document.hidden&&Date.now()-last>300000)run()},305000);
 })();

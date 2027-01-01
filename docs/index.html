@@ -198,7 +198,7 @@
 (()=>{
  const el=document.getElementById('repo-star-count'),badge=el.closest('a');let busy=false,last=0;
  async function refreshStars(){
-  if(busy||document.hidden||Date.now()-last<80000)return;
+  if(busy||document.hidden||Date.now()-last<300000)return;
   busy=true;last=Date.now();
   try {
    const res=await fetch('https://api.github.com/repos/KhaloShow/KS-Game-Translator',{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(10000)});
@@ -210,9 +210,9 @@
   }catch{badge.title='تعذر التحديث، آخر عدد معروف من GitHub';}
   finally{busy=false;}
  }
- refreshStars();setInterval(refreshStars,90000);
+ refreshStars();setInterval(refreshStars,300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStars()});
 })();
-</script><script src="catalog.js?v=2" defer></script>
+</script><script src="catalog.js?v=3" defer></script>
 </body>
 </html>
