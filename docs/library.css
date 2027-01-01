@@ -45,3 +45,15 @@
 .library-beta{grid-column:1/-1;flex-basis:100%;font-size:.75rem;color:#fed7aa;}
 
 .library-beta a{color:inherit;text-decoration:underline;text-underline-offset:.15em;}
+
+/* Source review is distinct from a validated downloadable game package. */
+.progress-card{border-color:#65503b;background:linear-gradient(150deg,#211b28,#171422 72%)}
+.progress-partial{border-style:dashed;border-color:#75583d}
+.review-count{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:10px 11px;border:1px solid #6d583c;background:#29221b;border-radius:9px;color:#f9dba7;box-sizing:border-box}
+.review-count bdi{font-size:20px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.review-count span{font-size:12px;color:#f0ddc2;line-height:1.5}
+.research-card p.review-meta{flex:0;color:#c9b6e8;font-size:12px;line-height:1.45}
+.research-subheading{margin:28px 0 13px}
+.research-subheading h3{margin:0 0 4px;color:#f5edff;font-size:21px}
+.research-subheading p{color:#c2b1d5;margin:0;font-size:14px;line-height:1.65}
+@media(max-width:340px){.review-count{grid-template-columns:1fr;gap:4px}}
