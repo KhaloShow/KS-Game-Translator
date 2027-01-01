@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "version": "0.12.15",
-  "size": "8.30 MB",
+  "version": "0.12.16",
+  "size": "8.32 MB",
   "label": "إصدار رسمي",
   "system": "Windows 10 / 11 (64-bit)",
-  "download": "https://github.com/KhaloShow/KS-Game-Translator/releases/download/v0.12.15/KSTranslator-v0.12.15.exe",
+  "download": "https://github.com/KhaloShow/KS-Game-Translator/releases/download/v0.12.16/KSTranslator-v0.12.16.exe",
   "notes": [
+    "التحقق التلقائي الإلزامي من أحدث إصدار موقّع مع تقدم التنزيل الفعلي وإعادة التشغيل التلقائي",
     "زر إنهاء موحّد يغلق المثبّت ويفتح التطبيق",
     "واجهة عربية بتصميم جديد ومثبّت محسّن ومراحل تثبيت واضحة",
     "اكتشاف ألعاب Steam المثبتة محليًا وعرض أغلفتها عند توفرها",
@@ -14,5 +15,5 @@
     "التحقق من التحديثات الموقّعة واستعادة ملفات اللعبة الأصلية",
     "حزم التعريب منفصلة؛ الأصوات الأصلية لا تتغير"
   ],
-  "sha256": "5124b4956fc56f035779d7c602f8d8a3d2e7be285bcaa51a3f524be72f1170df"
+  "sha256": "5fcfb912e35d30eb1a8b72800e6b75373f7f4732be1cdcc3595f3cf1be6b7610"
 }
