@@ -51,9 +51,21 @@ def validate_inner(data,record):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         files=safe_zip(z,17,128*1024*1024)
         if record['adapter']=='outlast-ue3-v1':
-            if len(files)!=17:fail('unsupported package')
             required={'patch/manifest.json','patch/OLGame/CookedPCConsole/Startup.upk','patch/OLGame/Localization/INT/OLGame.int'}
-            if not required.issubset(files) or any(x not in required and not x.startswith(('patch/OLGame/Localization/POL/','patch/Engine/Localization/POL/')) for x in files):fail('unexpected patch file')
+            regional={'OLGame/Localization/POL/olgame.POL','OLGame/Localization/POL/olnarrative.POL','OLGame/Localization/POL/OLNarrativeDLC.POL','OLGame/Localization/POL/olsubtitles.POL','OLGame/Localization/POL/OLSubtitlesDLC.POL','Engine/Localization/POL/Launch.pol','Engine/Localization/POL/OnlineSubsystemGameSpy.pol','Engine/Localization/POL/Startup.pol','Engine/Localization/POL/WinDrv.pol','Engine/Localization/POL/XWindow.pol','Engine/Localization/POL/subtitles.POL','OLGame/Localization/INT/OLGame.int','OLGame/CookedPCConsole/Startup.upk'}
+            if len(files)==17:
+                if not required.issubset(files) or any(x not in required and not x.startswith(('patch/OLGame/Localization/POL/','patch/Engine/Localization/POL/')) for x in files):fail('unexpected legacy patch file')
+            elif record.get('variant') and files=={'patch/manifest.json'}|{'patch/'+p for p in regional}:
+                if z.getinfo('patch/manifest.json').file_size>65536:fail('manifest too large')
+                m=json.loads(z.read('patch/manifest.json'))
+                if m.get('app_id')!='238320' or m.get('game')!='Outlast' or m.get('locale')!='POL' or m.get('status')!='localization' or not isinstance(m.get('files'),list) or len(m['files'])!=len(regional):fail('invalid regional Outlast manifest')
+                targets=set()
+                for f in m['files']:
+                    if not isinstance(f,dict) or f.get('target') not in regional or f.get('source')!=f.get('target') or f['target'] in targets or not re.fullmatch('[a-f0-9]{64}',f.get('sha256','')) or not re.fullmatch('[a-f0-9]{64}',f.get('patch_sha256','')) or f['sha256']==f['patch_sha256']:fail('invalid regional Outlast target')
+                    targets.add(f['target'])
+                    if hashlib.sha256(z.read('patch/'+f['target'])).hexdigest()!=f['patch_sha256']:fail('regional Outlast patch digest mismatch')
+                if targets!=regional:fail('missing regional Outlast target')
+            else:fail('unsupported regional package')
         elif record['adapter']=='outlast2-ue3-v1':
             required={'OLGame/Localization/INT/OLGame.int','OLGame/Localization/INT/OLSubtitles.int','OLGame/Localization/INT/OLNarrative.int','OLGame/CookedPCConsole/Startup.upk'}
             allowed=required|{'OLGame/Localization/INT/GFxUI.int'}
