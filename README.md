@@ -1,21 +1,30 @@
-# KS Game Translator
+# KS | تعريب الألعاب
 
-An experimental project by KS to add Arabic text localization to PC games.
+أداة لنظام Windows بواجهة عربية، لإدارة حزم تعريب نصوص ألعاب الكمبيوتر المتوافقة؛ تشمل القوائم والحوارات المكتوبة دون تغيير الأصوات الأصلية.
 
-> Development in progress. No supported games or downloadable releases have been verified yet.
+## التحميل
 
-## Project goals
+**الإصدار الرسمي للأداة: 0.8.0**
 
-- Add Arabic menus, interfaces, documents, dialogue subtitles and other visible text where technically possible.
-- Keep original voice acting, sound effects and music unchanged. No dubbing.
-- Preserve existing language options and original files, with backup and restore support.
-- Support compatible Steam installations, with game-specific adapters tested individually.
-- Handle Arabic lettering and right-to-left layout where the game engine allows it.
+[تنزيل المثبّت مباشرة](https://github.com/KhaloShow/KS-Game-Translator/releases/download/v0.8.0/KS-Game-Translator-Setup-v0.8.0.exe)
 
-## Compatibility and safety
+[صفحة الإصدارات وملاحظات التحديث](https://github.com/KhaloShow/KS-Game-Translator/releases)
 
-Game support depends on the version, engine and localization format. Compatibility and in-game rendering must be tested before a game is listed as supported. Use only legally obtained game installations. This project does not distribute copyrighted game files or assets.
+## المميزات
 
-## Releases
+- واجهة عربية وإدارة حزم التعريب المنفصلة.
+- النسخ الاحتياطي واستعادة ملفات اللغة الأصلية.
+- التحقق اليدوي من التحديثات وخيار التحقق التلقائي عبر بيانات تحديث موقّعة. لم يُختبر التحديث عن بُعد من إصدار منشور بعد.
+- الحفاظ على الأصوات الأصلية دون دبلجة.
 
-No releases are available yet. Updates and verified compatibility information will appear in this repository when ready.
+## توافق الألعاب
+
+اختُبرت لعبة Outlast محليًا، لكن حزمة تعريبها ليست متاحة للتنزيل العام حاليًا. توافق كل لعبة يعتمد على إصدارها ومحركها وملفات اللغة، ولا يُعلن الدعم الكامل قبل الاختبار.
+
+## طريقة الاستخدام
+
+1. نزّل المثبّت من رابط الإصدار الرسمي وثبّت الأداة.
+2. استخدم الأداة مع نسختك المرخّصة من اللعبة وحزمة تعريب متوافقة عند توفرها.
+3. احتفظ بالنسخة الاحتياطية واستعد الملفات الأصلية عند الحاجة.
+
+لا يحتوي هذا المستودع على ملفات الألعاب أو أصولها أو حزم ترجمتها. تُنشر حزم الألعاب بشكل منفصل عند توفرها وفق الحقوق اللازمة.
