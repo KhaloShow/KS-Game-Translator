@@ -49,16 +49,45 @@ async function get(){
  if(hash!==m.sha)throw Error("index blob hash mismatch");
  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
 }
+const variantLabel=v=>v==="ar-IQ"?"العراقية":v==="ar-SA"?"السعودية":variantNames[v||""]||"العربية";
 function card(g,published=true,stale=false){
- const item=document.createElement("article");item.className="game";
- const visual=document.createElement("div");visual.className="game-art";visual.append(text("span","", "game-rings"),text("span","🎮"),text("i",published?"متاح":stale?"بيانات قديمة":"قيد التطوير"));
+ const item=document.createElement("article");item.className="game library-game";
+ const visual=document.createElement("div");visual.className="game-art";visual.append(text("span","", "game-rings"),text("span","🎮"),text("i",published?"متاح في KS":stale?"بيانات قديمة":"قيد التطوير"));
  if(g.image){
   const img=document.createElement("img");img.className="catalog-cover";img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.image;visual.append(img);
  }
  const content=document.createElement("div");content.className="game-content";
- const status=text("span","", published?"status available-status":"status pending-status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
- const h=text("h3",g.name);h.dir="auto";const p=text("p",published?(g.variants?.length>1?"اختر نسختك داخل أداة KS: "+g.variants.map(v=>variantNames[v.variant||""]).join("، "):"النسخة "+g.version+(g.variants?.[0]?.variant?" · "+variantNames[g.variants[0].variant]:"")+" متاحة داخل أداة KS المتوافقة."):stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
- content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));if(published){const ask=text("button","طلب لغة أو لهجة أخرى","secondary ks-request-card-link");ask.type="button";ask.addEventListener("click",()=>globalThis.openKSSuggestion?.("locale",g.name));content.append(ask)}item.append(visual,content);return item;
+ const status=text("span","", published?"status available-status":"status pending-status");status.append(document.createElement("span"),document.createTextNode(published?" متاح في KS":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
+ const h=text("h3",g.name);h.dir="auto";content.append(status,h);
+ if(published){
+  const variants=g.variants||[g],regional=variants.filter(v=>v.variant),legacy=variants.filter(v=>!v.variant);
+  const shown=regional.length?regional:legacy;
+  content.append(text("p",regional.length?"اختر النسخة المناسبة من داخل أداة KS.":"تعريب النصوص باللغة العربية في أداة KS."));
+  const list=document.createElement("ul");list.className="library-variants";list.setAttribute("aria-label","النسخ المتاحة");
+  for(const v of shown){
+   const li=document.createElement("li");li.className="library-variant";
+   const name=text("strong",variantLabel(v.variant||""));const version=text("bdi","v"+v.version,"variant-version");
+   li.append(name,version);list.append(li);
+  }
+  content.append(list,text("span","افتح مكتبة KS لتثبيت الحزمة المتوافقة فقط.","locked"));
+  if(regional.length&&legacy.length){
+   const old=document.createElement("details");old.className="legacy-details";
+   old.append(text("summary","النسخة العربية السابقة"));
+   const desc=text("p","متاحة للمستخدمين السابقين أو للاستعادة عند الحاجة. يفضّل اختيار النسخة الإقليمية عند توافقها مع جهازك.");
+   old.append(desc);
+   for(const v of legacy){
+    const row=document.createElement("div");row.className="legacy-row";
+    row.append(text("bdi","v"+v.version));
+    if(v.status==="published"){
+     const a=text("a","عرض ملف الحزمة السابقة");a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";row.append(a);
+    }
+    old.append(row);
+   }
+   content.append(old);
+  }
+  const ask=text("button","طلب لغة أو لهجة أخرى","secondary ks-request-card-link");ask.type="button";ask.addEventListener("click",()=>globalThis.openKSSuggestion?.("locale",g.name));content.append(ask);
+ }else content.append(text("p",stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره."),text("span","حزمة التعريب غير متاحة بعد","locked"));
+ item.append(visual,content);return item;
 }
 function empty(title,description){
  const node=document.createElement("div");node.className="catalog-empty";
@@ -72,14 +101,40 @@ function validDevelopment(g){
  return !g.image||(validID(g.id)&&g.image===art+g.id+"/library_600x900.jpg");
 }
 const norm=s=>s.normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("en");
-function display(games,developing=[],error=false){
- const summary=document.getElementById("catalog-summary"),grid=document.getElementById("game-catalog");
- const grouped=new Map();for(const v of games){if(!grouped.has(v.id))grouped.set(v.id,{...v,variants:[]});grouped.get(v.id).variants.push(v)};const gameCards=[...grouped.values()];
- const count=(n,label)=>{const el=document.createElement("span");el.append(text("strong",error?"—":String(n)),document.createTextNode(" "+label));return el;};
- summary.replaceChildren(count(developing.length,"ألعاب قيد التطوير"),count(gameCards.length,"ألعاب متاحة للتعريب"));
- if(error){grid.replaceChildren(empty("تعذّر التحقق من قائمة الألعاب","حدّث الصفحة للمحاولة مرة أخرى. لا تُعرض قائمة غير مؤكدة."));return;}
- if(!games.length&&!developing.length){grid.replaceChildren(empty("لا توجد ألعاب مدرجة حالياً","ستظهر هنا الألعاب قيد التطوير والحزم المعتمدة بعد إضافتها."));return;}
- grid.replaceChildren(...gameCards.map(g=>card(g,true)),...developing.map(g=>card(g,false)));
+let catalogState={games:[],developing:[],error:false,stale:false,loaded:false};
+function groupGames(games){
+ const grouped=new Map();for(const v of games){if(!grouped.has(v.id))grouped.set(v.id,{...v,variants:[]});grouped.get(v.id).variants.push(v)}
+ return [...grouped.values()].sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true}));
+}
+function searchNorm(s){return norm(s).replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
+function searchable(g){
+ const labels=(g.variants||[]).flatMap(v=>[v.variant||"",variantLabel(v.variant||""),variantNames[v.variant||""]||""]);
+ if(g.variants?.some(v=>v.variant==="ar-IQ"))labels.push("العراق عراق عراقي Iraqi Iraq");
+ if(g.variants?.some(v=>v.variant==="ar-SA"))labels.push("السعودية سعودية سعودي Saudi Arabia");
+ if(g.name==="Outlast"||g.name==="Outlast 2")labels.push("اوتلاست أوتلاست أوت لاست");
+ return searchNorm([g.name,...labels].join(" "));
+}
+function renderCatalog(){
+ const summary=document.getElementById("catalog-summary"),grid=document.getElementById("game-catalog"),result=document.getElementById("catalog-results");
+ const state=catalogState;if(!state.loaded)return;
+ const all=groupGames(state.games),q=searchNorm(document.getElementById("catalog-search")?.value||""),filter=document.getElementById("catalog-filter")?.value||"all";
+ const count=(n,label)=>{const el=document.createElement("span");el.append(text("strong",state.error?"—":String(n)),document.createTextNode(" "+label));return el;};
+ summary.replaceChildren(count(state.developing.length,"ألعاب قيد التطوير"),count(all.length,"ألعاب متاحة في KS"));
+ grid.setAttribute("aria-busy","false");
+ const filtered=(items)=>items.filter(g=>!q||(/^\d+$/.test(q)?g.id===q:q.split(/\s+/).every(word=>searchable(g).includes(word))));
+ const available=filter==="development"?[]:filtered(all),pending=filter==="available"?[]:filtered(state.developing);
+ if(state.error){
+  result.textContent="";
+  const error=empty("تعذّر التحقق من آخر تحديث",state.stale?"تُعرض معلومات التطوير الاحتياطية فقط، وقد تكون قديمة. لا تُعرض حزم متاحة دون التحقق من القائمة الحديثة.":"حدّث الصفحة للمحاولة مرة أخرى. لا نعرض قائمة غير مؤكدة.");
+  grid.replaceChildren(error,...pending.map(g=>card(g,false,true)));return;
+ }
+ result.textContent="النتائج: "+(available.length+pending.length)+" من "+(all.length+state.developing.length);
+ if(!all.length&&!state.developing.length){grid.replaceChildren(empty("لا توجد ألعاب مدرجة حالياً","ستظهر هنا الألعاب قيد التطوير والحزم المعتمدة بعد إضافتها."));return;}
+ if(!available.length&&!pending.length){grid.replaceChildren(empty("لا توجد نتائج مطابقة","جرّب اسم اللعبة بالإنجليزية أو غيّر حالة العرض."));return;}
+ grid.replaceChildren(...available.map(g=>card(g,true)),...pending.map(g=>card(g,false)));
+}
+function display(games,developing=[],error=false,stale=false){
+ catalogState={games,developing,error,stale,loaded:true};renderCatalog();
 }
 async function staleFallback(){
  // A stale raw CDN response is NEVER sufficient to show a public package
@@ -91,9 +146,7 @@ async function staleFallback(){
   const length=Number(r.headers.get("content-length")||0);if(length>1024*1024)throw Error();
   const body=await r.text();if(body.length>1024*1024)throw Error();
   const ix=JSON.parse(body);if(ix.schema!==1||!Array.isArray(ix.developing)||ix.developing.length>500||ix.developing.some(g=>!validDevelopment(g)))throw Error();
-  const pending=ix.developing,summary=document.getElementById("catalog-summary"),grid=document.getElementById("game-catalog");
-  summary.replaceChildren(text("span","— ألعاب قيد التطوير"),text("span","— حزم متاحة للتنزيل العام"));
-  grid.replaceChildren(empty("تعذّر التحقق من آخر تحديث","تُعرض معلومات التطوير الاحتياطية فقط، وقد تكون قديمة. لا تُعرض الحزم المتاحة حتى يتم التحقق من القائمة الحديثة."),...pending.map(g=>card(g,false,true)));
+  display([],ix.developing,true,true);
  }catch{display([],[],true)}
 }
 let busy=false,last=0;
@@ -119,6 +172,9 @@ async function run(){
   display(verified,activePending);
  }catch{await staleFallback()}finally{busy=false}
 }
+document.getElementById("catalog-search")?.addEventListener("input",renderCatalog);
+document.getElementById("catalog-filter")?.addEventListener("change",renderCatalog);
+document.getElementById("catalog-reset")?.addEventListener("click",()=>{const q=document.getElementById("catalog-search"),f=document.getElementById("catalog-filter");q.value="";f.value="all";renderCatalog();q.focus()});
 run();
 window.addEventListener("pageshow",e=>{if(e.persisted&&Date.now()-last>300000)run()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-last>300000)run()});
