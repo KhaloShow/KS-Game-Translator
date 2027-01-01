@@ -313,3 +313,9 @@ summary{cursor:pointer;font-weight:700}
 .status.pending-status>span{animation:ksPendingGlow 2.2s ease-in-out infinite;box-shadow:0 0 4px #ffcb7f66}
 @keyframes ksPendingGlow{0%,100%{opacity:.72;box-shadow:0 0 3px #ffb65b55}50%{opacity:1;box-shadow:0 0 10px 3px #ffbf69a0}}
 @media(prefers-reduced-motion:reduce){.status.pending-status>span{animation:none!important;opacity:1;box-shadow:0 0 4px #ffcb7f66}}
+
+/* Public/available uses a matching green pulsing halo without layout shift. */
+.status.available-status{color:#b3f6d2;background:#132b21;border:1px solid #3c795a}
+.status.available-status>span{background:#61dca0;box-shadow:0 0 4px #61dca066;animation:ksAvailableGlow 2.2s ease-in-out infinite}
+@keyframes ksAvailableGlow{0%,100%{opacity:.72;box-shadow:0 0 3px #61dca055}50%{opacity:1;box-shadow:0 0 10px 3px #61dca0a0}}
+@media(prefers-reduced-motion:reduce){.status.available-status>span{animation:none!important;opacity:1;box-shadow:0 0 4px #61dca066}}
