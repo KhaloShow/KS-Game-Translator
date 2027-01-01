@@ -67,7 +67,12 @@ function card(g,published=true,stale=false){
   for(const v of shown){
    const li=document.createElement("li");li.className="library-variant";
    const name=text("strong",variantLabel(v.variant||""));const version=text("bdi","v"+v.version,"variant-version");
-   li.append(name,version);list.append(li);
+   li.append(name,version);
+   if(g.id==="238320"&&v.variant==="ar-IQ"&&v.version==="0.6"){
+    const beta=text("small","نسخة تجريبية · اختُبرت القائمة الرئيسية","library-beta");
+    beta.title="تم فحص النصوص وبصمات الملفات واختبار بدء اللعبة والقائمة الرئيسية؛ لم يُختبر اللعب الكامل.";li.append(beta);
+   }
+   list.append(li);
   }
   content.append(list,text("span","افتح مكتبة KS لتثبيت الحزمة المتوافقة فقط.","locked"));
   if(regional.length&&legacy.length){
