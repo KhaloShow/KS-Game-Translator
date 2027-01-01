@@ -54,7 +54,7 @@ function card(g,published=true,stale=false){
   const img=document.createElement("img");img.className="catalog-cover";img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.image;visual.append(img);
  }
  const content=document.createElement("div");content.className="game-content";
- const status=text("span","", "status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
+ const status=text("span","", published?"status available-status":"status pending-status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
  const h=text("h3",g.name);h.dir="auto";const p=text("p",published?"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة.":stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
  content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));item.append(visual,content);return item;
 }
