@@ -12,6 +12,17 @@ FILE_PREFIXES={'238320':'KSOutlast','414700':'KSOutlast2'}
 VARIANTS={'ar-IQ','ar-SA','ar-EG','ar-AE','ar-KW','ar-JO','ar-QA','ar-MA','ar-LB','ar-SY','ar-OM','ar-BH','ar-DZ','ar-TN','ar-PS','ar-YE','ar-LY','ar-SD','ar-MR'}
 def fail(x): raise ValueError(x)
 def safe_id(x):return isinstance(x,str) and re.fullmatch(r'[1-9][0-9]{0,9}',x) and int(x)<=4294967295
+VERSION_RE=re.compile(r'^(0|[1-9][0-9]{0,5})(\.(0|[1-9][0-9]{0,5})){1,3}(b|-beta(\.(0|[1-9][0-9]{0,5}))?|-rc(\.(0|[1-9][0-9]{0,5}))?)?$')
+def version_key(v):
+    if not isinstance(v,str) or len(v)>32 or not VERSION_RE.fullmatch(v):fail('invalid version')
+    stage=2;pre=0;core=v
+    if core.endswith('b'):stage=0;core=core[:-1]
+    elif '-' in core:
+        core,suffix=core.split('-',1);parts=suffix.split('.')
+        stage=0 if parts[0]=='beta' else 1
+        if len(parts)==2:pre=int(parts[1])
+    n=tuple(map(int,core.split('.')))
+    return n+(0,)*(4-len(n))+(stage,pre)
 def canonical_filename(r):
     prefix=FILE_PREFIXES.get(r['id'])
     if not prefix:fail('unapproved adapter filename')
@@ -22,7 +33,7 @@ def validate_record(r):
     activated=legacy|{'activation','file'}
     if set(r) not in (legacy,activated,activated|{'variant'}) or type(r['schema']) is not int or r['schema']!=1 or not safe_id(r['id']):fail('invalid record fields')
     if not isinstance(r['name'],str) or not r['name'].strip() or len(r['name'])>160 or any(ord(c)<32 or 127<=ord(c)<=159 or c in '\u200b\u200c\u200d\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069' for c in r['name']):fail('invalid name')
-    if not isinstance(r['version'],str) or not re.fullmatch(r'[0-9][A-Za-z0-9._-]{0,31}',r['version']) or '..' in r['version']:fail('invalid version')
+    version_key(r['version'])
     if type(r['size']) is not int or not 0<r['size']<=MAX_PACKAGE or not isinstance(r['sha256'],str) or not re.fullmatch('[a-f0-9]{64}',r['sha256']):fail('invalid payload metadata')
     if ADAPTERS.get(r['id'])!=r['adapter']:fail('unapproved adapter')
     if r['id']=='414700' and r['name']!='Outlast 2':fail('invalid official game title')
@@ -181,8 +192,8 @@ def generate(folder,pub,developing=None,artwork_resolver=resolve_steam):
     if len(paths)>500:fail('too many games')
     records=[inspect_container(p,pub) for p in paths]
     verified=[verify_record(e,pub) for e in records]
-    keys=[(r['id'],r.get('variant','')) for r in verified]
-    if len(keys)!=len(set(keys)):fail('multiple files for same game and localization variant')
+    keys=[(r['id'],r.get('variant',''),version_key(r['version'])) for r in verified]
+    if len(keys)!=len(set(keys)):fail('duplicate game/locale/version')
     names={}
     for r in verified:
         if names.setdefault(r['id'], normalized_name(r['name']))!=normalized_name(r['name']):fail('game variants must have identical official names')
