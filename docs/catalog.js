@@ -81,22 +81,6 @@ function card(g,published=true,stale=false){
    list.append(li);
   }
   content.append(list,text("span","افتح مكتبة KS لتثبيت الحزمة المتوافقة فقط.","locked"));
-  if(historical.length){const older=document.createElement("details");older.className="legacy-details";older.append(text("summary","إصدارات سابقة محفوظة"));for(const v of historical){const row=document.createElement("div");row.className="legacy-row";row.append(text("span",variantLabel(v.variant||"")),text("bdi","v"+v.version));if(v.file){const a=text("a","ملف الاستعادة السابق");a.href=raw+"packages/"+v.file;a.target="_blank";a.rel="noopener noreferrer";row.append(a)}older.append(row)}content.append(older)}
-  if(regional.length&&legacy.length){
-   const old=document.createElement("details");old.className="legacy-details";
-   old.append(text("summary","النسخة العربية السابقة"));
-   const desc=text("p","متاحة للمستخدمين السابقين أو للاستعادة عند الحاجة. يفضّل اختيار النسخة الإقليمية عند توافقها مع جهازك.");
-   old.append(desc);
-   for(const v of legacy){
-    const row=document.createElement("div");row.className="legacy-row";
-    row.append(text("bdi","v"+v.version));
-    if(v.status==="published"){
-     const a=text("a","عرض ملف الحزمة السابقة");a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";row.append(a);
-    }
-    old.append(row);
-   }
-   content.append(old);
-  }
   const ask=text("button","طلب لغة أو لهجة أخرى","secondary ks-request-card-link");ask.type="button";ask.addEventListener("click",()=>globalThis.openKSSuggestion?.("locale",g.name));content.append(ask);
  }else content.append(text("p",stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره."),text("span","حزمة التعريب غير متاحة بعد","locked"));
  item.append(visual,content);return item;
