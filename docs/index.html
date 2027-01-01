@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>KS | تعريب الألعاب</title>
 <link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="favicon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a href="#main" class="skip">انتقل إلى المحتوى</a>
@@ -79,17 +79,9 @@
 <section class="section wrap" id="games">
   <div class="section-divider"><span>التوافق</span></div>
   <div class="section-heading"><div><h2>كتالوج الألعاب</h2></div><p class="catalog-caption"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> جميع التعريبات في مكتبة واحدة.</p></div>
-  <div class="catalog-summary" id="catalog-summary" aria-live="polite"><span><strong>1</strong> لعبة قيد التطوير</span><span><strong>0</strong> حزمة متاحة للتنزيل العام</span></div>
-  <div class="game-catalog" id="game-catalog">
-  <article class="game">
-    <div class="game-art" aria-label="رمز توضيحي للعبة"><span class="game-rings"></span><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M6 12h5m-2.5-2.5v5M15 11h.01m3 2h.01" stroke-width="2"/></svg></span><i>قيد التطوير</i></div>
-    <div class="game-content">
-      <span class="status"><span></span> اختبار محلي خاص</span>
-      <h3 dir="ltr" lang="en">Outlast</h3>
-      <p>اختُبرت محليًا، والحزمة لم تُنشر بعد.</p>
-      <span class="locked">حزمة التعريب غير متاحة للتنزيل الآن</span>
-    </div>
-  </article>
+  <div class="catalog-summary" id="catalog-summary" aria-live="polite"><span><strong>0</strong> ألعاب قيد التطوير</span><span><strong>0</strong> حزم متاحة للتنزيل العام</span></div>
+  <div class="game-catalog" id="game-catalog" aria-live="polite">
+    <div class="catalog-empty"><span class="empty-icon" aria-hidden="true">◇</span><h3>لا توجد ألعاب مدرجة حالياً</h3><p>ستظهر هنا الألعاب قيد التطوير والحزم المعتمدة بعد إضافتها.</p></div>
   </div>
 </section>
 <section class="section wrap" id="support">
@@ -122,7 +114,7 @@
     <details><summary>هل سيتغيّر صوت الشخصيات؟</summary><p>لا. الهدف هو تعريب النصوص والقوائم والترجمة المكتوبة، مع إبقاء الصوت الأصلي دون تغيير.</p></details>
     <details><summary>هل التحديث التلقائي جاهز؟</summary><p>التحقق من بيانات التحديث الموقّعة يعمل. عملية الترقية عن بُعد من إصدار منشور تحتاج اختبارًا نهائيًا.</p></details>
     <details><summary>هل يمكنني الرجوع إلى اللغة الأصلية؟</summary><p>توفّر الأداة إدارة النسخ الاحتياطية والاستعادة. أما تبديل اللغة من داخل اللعبة فيعتمد على دعم كل لعبة.</p></details>
-    <details><summary>أين أجد حزمة Outlast العربية؟</summary><p>اختُبرت محلياً، ولم تُنشر حزمة التعريب للتنزيل العام حالياً. لا توجد حزمة عامة مضمّنة في المثبّت.</p></details>
+    <details><summary>كيف أجد حزم التعريب المتاحة؟</summary><p>تظهر الحزم المعتمدة في كتالوج الألعاب بعد نشرها والتحقق من توقيعها. لا توجد حزمة عامة مضمّنة في المثبّت.</p></details>
     <details><summary>كيف أطلب تعريب لعبة أو أبلغ عن مشكلة؟</summary><p>افتح <a href="https://github.com/KhaloShow/KS-Game-Translator/issues">قسم المشكلات والمقترحات</a> على <bdi dir="ltr">GitHub</bdi>. اكتب اسم اللعبة وإصدارها ووصف المشكلة. لا ترفق روابط أو ملفات أو معلومات خاصة. يلزم حساب <bdi dir="ltr">GitHub</bdi> لإرسال الطلب.</p></details>
   </div>
 </section>
@@ -221,6 +213,6 @@
  refreshStars();setInterval(refreshStars,90000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStars()});
 })();
-</script><script src="catalog.js" defer></script>
+</script><script src="catalog.js?v=2" defer></script>
 </body>
 </html>
