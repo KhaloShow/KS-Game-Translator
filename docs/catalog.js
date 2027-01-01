@@ -3,6 +3,7 @@ const CATALOG_PUBLIC_KEY="Fn4T6waie/dbjESh66D48GmG8AtQ+6E+OnypIa74+0k=";
 const raw="https://raw.githubusercontent.com/KhaloShow/KS-Game-Translator/main/", art="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/";
 const b64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const validID=s=>typeof s==="string"&&/^[1-9][0-9]{0,9}$/.test(s)&&Number(s)<=4294967295;
+const variantNames={"":"العربية","ar-IQ":"العربية (العراق)","ar-SA":"العربية (السعودية)","ar-EG":"العربية (مصر)","ar-AE":"العربية (الإمارات)","ar-KW":"العربية (الكويت)","ar-JO":"العربية (الأردن)","ar-QA":"العربية (قطر)","ar-MA":"العربية (المغرب)","ar-LB":"العربية (لبنان)","ar-SY":"العربية (سوريا)","ar-OM":"العربية (عُمان)","ar-BH":"العربية (البحرين)","ar-DZ":"العربية (الجزائر)","ar-TN":"العربية (تونس)","ar-PS":"العربية (فلسطين)","ar-YE":"العربية (اليمن)","ar-LY":"العربية (ليبيا)","ar-SD":"العربية (السودان)","ar-MR":"العربية (موريتانيا)"};
 const validVersion=s=>typeof s==="string"&&/^[0-9][A-Za-z0-9._-]{0,31}$/.test(s)&&!s.includes("..");
 const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n;};
 function valid(g){
@@ -11,15 +12,16 @@ function valid(g){
  const fields=["schema","id","name","version","size","sha256","url","status","image","adapter"];
  const owner=g.status==="ready-for-owner-upload";
  if(owner)fields.push("activation","file");
+ if(Object.hasOwn(g,"variant")){if(!owner||!g.variant||!Object.hasOwn(variantNames,g.variant))return false;fields.push("variant");}
  if(Object.keys(g).length!==fields.length||fields.some(k=>!Object.hasOwn(g,k)))return false;
  // Adapter availability and exact canonical file are verified by the owner-only
  // GitHub generator. The viewer independently restricts the signed filename
  // to a single safe basename; it never follows a user-provided URL.
  if(owner){
   const suffix="-v"+g.version+".kspack";
-  return g.activation==="trusted-owner-upload"&&g.url===""&&typeof g.file==="string"&&g.file.endsWith(suffix)&&/^KS[A-Za-z0-9_]{1,48}$/.test(g.file.slice(0,-suffix.length));
+  const prefix=g.id==="238320"&&g.adapter==="outlast-ue3-v1"?"KSOutlast":g.id==="414700"&&g.adapter==="outlast2-ue3-v1"&&g.name==="Outlast 2"?"KSOutlast2":null;return !!prefix&&g.activation==="trusted-owner-upload"&&g.url===""&&g.file===prefix+(g.variant?"-"+g.variant:"")+suffix;
  }
- return g.status==="published"&&g.url===raw+"packages/"+g.id+".kspack";
+ return !g.variant&&g.id==="238320"&&g.adapter==="outlast-ue3-v1"&&g.status==="published"&&g.url===raw+"packages/"+g.id+".kspack";
 }
 async function verify(e,key){
  if(!e||Object.keys(e).length!==2||typeof e.payload!=="string"||typeof e.signature!=="string"||e.payload.length>87000||e.signature.length>100)throw Error("bad envelope");
@@ -55,7 +57,7 @@ function card(g,published=true,stale=false){
  }
  const content=document.createElement("div");content.className="game-content";
  const status=text("span","", published?"status available-status":"status pending-status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
- const h=text("h3",g.name);h.dir="auto";const p=text("p",published?"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة.":stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
+ const h=text("h3",g.name);h.dir="auto";const p=text("p",published?(g.variants?.length>1?"اختر نسختك داخل أداة KS: "+g.variants.map(v=>variantNames[v.variant||""]).join("، "):"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة."):stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
  content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));item.append(visual,content);return item;
 }
 function empty(title,description){
@@ -72,11 +74,12 @@ function validDevelopment(g){
 const norm=s=>s.normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("en");
 function display(games,developing=[],error=false){
  const summary=document.getElementById("catalog-summary"),grid=document.getElementById("game-catalog");
+ const grouped=new Map();for(const v of games){if(!grouped.has(v.id))grouped.set(v.id,{...v,variants:[]});grouped.get(v.id).variants.push(v)};const gameCards=[...grouped.values()];
  const count=(n,label)=>{const el=document.createElement("span");el.append(text("strong",error?"—":String(n)),document.createTextNode(" "+label));return el;};
- summary.replaceChildren(count(developing.length,"ألعاب قيد التطوير"),count(games.length,"حزم متاحة للتنزيل العام"));
+ summary.replaceChildren(count(developing.length,"ألعاب قيد التطوير"),count(gameCards.length,"ألعاب متاحة للتعريب"));
  if(error){grid.replaceChildren(empty("تعذّر التحقق من قائمة الألعاب","حدّث الصفحة للمحاولة مرة أخرى. لا تُعرض قائمة غير مؤكدة."));return;}
  if(!games.length&&!developing.length){grid.replaceChildren(empty("لا توجد ألعاب مدرجة حالياً","ستظهر هنا الألعاب قيد التطوير والحزم المعتمدة بعد إضافتها."));return;}
- grid.replaceChildren(...games.map(g=>card(g,true)),...developing.map(g=>card(g,false)));
+ grid.replaceChildren(...gameCards.map(g=>card(g,true)),...developing.map(g=>card(g,false)));
 }
 async function staleFallback(){
  // A stale raw CDN response is NEVER sufficient to show a public package
@@ -103,7 +106,7 @@ async function run(){
   const ix=await get();
   if(ix.schema!==1||!Array.isArray(ix.records)||ix.records.length>500)throw Error("bad index");
   const verified=await Promise.all(ix.records.map(e=>verify(e,key)));
-  const seen=new Set();for(const g of verified){if(!valid(g)||seen.has(g.id))throw Error("bad record");seen.add(g.id);}
+  const seen=new Set(),names=new Map();for(const g of verified){const k=g.id+"|"+(g.variant||"");if(!valid(g)||seen.has(k)||(names.has(g.id)&&names.get(g.id)!==norm(g.name)))throw Error("bad record");seen.add(k);names.set(g.id,norm(g.name));}
   const pending=ix.developing===undefined?[]:ix.developing;
   if(!Array.isArray(pending)||pending.length>500||pending.some(g=>!validDevelopment(g)))throw Error("bad development list");
   const markers=new Set(),activePending=[];
@@ -111,7 +114,7 @@ async function run(){
    const key=norm(g.name)+":"+g.id;
    if(markers.has(key))continue;markers.add(key);
    const matches=verified.filter(v=>norm(v.name)===norm(g.name)&&(!g.id||v.id===g.id));
-   if(matches.length!==1)activePending.push(g);
+   if(new Set(matches.map(x=>x.id)).size!==1)activePending.push(g);
   }
   display(verified,activePending);
  }catch{await staleFallback()}finally{busy=false}
