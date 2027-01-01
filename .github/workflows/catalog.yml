@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'packages/*.kspack'
+      - 'developing/*.txt'
       - '.github/scripts/ks_index.py'
       - '.github/scripts/catalog.pub'
   workflow_dispatch:
@@ -28,4 +29,5 @@ jobs:
           git config user.name 'KS catalog bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add packages/index.json
+          git add -u -- developing/
           if ! git diff --cached --quiet; then git commit -m 'Refresh verified KS catalog' && git push; fi
