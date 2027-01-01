@@ -213,6 +213,24 @@
  refreshStars();setInterval(refreshStars,300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStars()});
 })();
-</script><script src="catalog.js?v=4" defer></script>
+</script><script src="catalog.js?v=4" defer></script><script>
+(()=>{
+  // Explicit opt-in only; no test content or iframe in normal catalog visits.
+  if(location.search!=="?ks-test=1")return;
+  const games=document.getElementById("games");if(!games)return;
+  let robots=document.querySelector('meta[name="robots"]');
+  if(!robots){robots=document.createElement("meta");robots.name="robots";document.head.append(robots);}
+  robots.content="noindex,nofollow,noarchive";
+  const section=document.createElement("section");
+  section.setAttribute("aria-label","معاينة اختبارية منفصلة");
+  section.style.cssText="margin-top:34px;border:1px solid #9b7040;border-radius:18px;overflow:hidden;background:#15121e";
+  const label=document.createElement("p");label.textContent="معاينة اختبار منفصلة فقط — لا تغيّر حالة الألعاب الفعلية أعلاه";
+  label.style.cssText="margin:0;padding:12px 16px;text-align:center;background:#32271d;color:#ffdaa5;font-weight:700";
+  const frame=document.createElement("iframe");frame.title="معاينة اختبار انتقال حالة Outlast";
+  frame.src="./catalog-test.html";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="no-referrer";
+  frame.style.cssText="display:block;width:100%;height:clamp(740px,110vh,980px);border:0;background:#0c0c14";
+  section.append(label,frame);games.append(section);
+})();
+</script>
 </body>
 </html>
