@@ -79,8 +79,8 @@
 <section class="section wrap" id="games">
   <div class="section-divider"><span>التوافق</span></div>
   <div class="section-heading"><div><h2>كتالوج الألعاب</h2></div><p class="catalog-caption"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> جميع التعريبات في مكتبة واحدة.</p></div>
-  <div class="catalog-summary"><span><strong>1</strong> لعبة قيد التطوير</span><span><strong>0</strong> حزمة متاحة للتنزيل العام</span></div>
-  <div class="game-catalog">
+  <div class="catalog-summary" id="catalog-summary" aria-live="polite"><span><strong>1</strong> لعبة قيد التطوير</span><span><strong>0</strong> حزمة متاحة للتنزيل العام</span></div>
+  <div class="game-catalog" id="game-catalog">
   <article class="game">
     <div class="game-art" aria-label="رمز توضيحي للعبة"><span class="game-rings"></span><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M6 12h5m-2.5-2.5v5M15 11h.01m3 2h.01" stroke-width="2"/></svg></span><i>قيد التطوير</i></div>
     <div class="game-content">
@@ -221,5 +221,6 @@
  refreshStars();setInterval(refreshStars,90000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStars()});
 })();
-</script></body>
+</script><script src="catalog.js" defer></script>
+</body>
 </html>

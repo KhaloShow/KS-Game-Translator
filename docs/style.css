@@ -304,3 +304,5 @@ summary{cursor:pointer;font-weight:700}
 @media(min-width:761px) and (max-width:1020px){.support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.support-grid .support-card:last-child{grid-column:1/-1}}
 @media(max-width:760px){.support-grid{grid-template-columns:1fr}.support-card{padding:16px;gap:11px}.support-card .secondary{grid-column:1/-1;justify-self:stretch}}
 @media(prefers-reduced-motion:reduce){.support-card:hover{transform:none}}
+
+.catalog-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#1c142b;border-radius:inherit;z-index:1}
