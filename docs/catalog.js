@@ -68,7 +68,7 @@ function card(g,published=true,stale=false){
    const li=document.createElement("li");li.className="library-variant";
    const name=text("strong",variantLabel(v.variant||""));const version=text("bdi","v"+v.version,"variant-version");
    li.append(name,version);
-   const firstIraqiBeta=g.id==="238320"&&v.variant==="ar-IQ"&&v.version==="0.6", secondSaudiBeta=g.id==="414700"&&v.variant==="ar-SA"&&v.version==="0.1";
+   const firstIraqiBeta=g.id==="238320"&&["ar-IQ","ar-SA"].includes(v.variant)&&v.version==="0.6", secondSaudiBeta=g.id==="414700"&&v.variant==="ar-SA"&&v.version==="0.1";
    if(firstIraqiBeta||secondSaudiBeta){
     const beta=text("small","نسخة تجريبية · اختُبرت القائمة الرئيسية","library-beta");
     beta.title="تم فحص النصوص وبصمات الملفات واختبار بدء اللعبة والقائمة الرئيسية؛ لم يُختبر اللعب الكامل.";
