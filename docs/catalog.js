@@ -70,7 +70,9 @@ function card(g,published=true,stale=false){
    li.append(name,version);
    if(g.id==="238320"&&v.variant==="ar-IQ"&&v.version==="0.6"){
     const beta=text("small","نسخة تجريبية · اختُبرت القائمة الرئيسية","library-beta");
-    beta.title="تم فحص النصوص وبصمات الملفات واختبار بدء اللعبة والقائمة الرئيسية؛ لم يُختبر اللعب الكامل.";li.append(beta);
+    beta.title="تم فحص النصوص وبصمات الملفات واختبار بدء اللعبة والقائمة الرئيسية؛ لم يُختبر اللعب الكامل.";
+    const notice=text("a","ترخيص الخط","font-notice");notice.href="https://github.com/KhaloShow/KS-Game-Translator/blob/main/OUTLAST-FONT-NOTICE.txt";notice.target="_blank";notice.rel="noopener noreferrer";
+    beta.append(document.createTextNode(" · "),notice);li.append(beta);
    }
    list.append(li);
   }

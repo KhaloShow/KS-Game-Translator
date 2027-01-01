@@ -43,3 +43,5 @@
 @media(max-width:340px){.library-game{grid-template-columns:60px minmax(0,1fr);gap:8px}.library-game .game-art{width:60px;height:90px}.library-variants{grid-template-columns:1fr}.library-controls{grid-template-columns:1fr}.library-search{grid-column:auto}.library-reset{width:100%}}
 
 .library-beta{grid-column:1/-1;flex-basis:100%;font-size:.75rem;color:#fed7aa;}
+
+.library-beta a{color:inherit;text-decoration:underline;text-underline-offset:.15em;}
