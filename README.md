@@ -1,6 +1,6 @@
 # KS Game Translator
 
-An experimental project by KhaloShow to add Arabic text localization to PC games.
+An experimental project by KS to add Arabic text localization to PC games.
 
 > Development in progress. No supported games or downloadable releases have been verified yet.
 
@@ -19,5 +19,3 @@ Game support depends on the version, engine and localization format. Compatibili
 ## Releases
 
 No releases are available yet. Updates and verified compatibility information will appear in this repository when ready.
-
-[Official website](https://khaloshow.com/)
