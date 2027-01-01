@@ -57,8 +57,8 @@ function card(g,published=true,stale=false){
  }
  const content=document.createElement("div");content.className="game-content";
  const status=text("span","", published?"status available-status":"status pending-status");status.append(document.createElement("span"),document.createTextNode(published?" حزمة تعريب منشورة":stale?" قيد التطوير (بيانات قديمة)":" قيد التطوير"));
- const h=text("h3",g.name);h.dir="auto";const p=text("p",published?(g.variants?.length>1?"اختر نسختك داخل أداة KS: "+g.variants.map(v=>variantNames[v.variant||""]).join("، "):"النسخة "+g.version+" متاحة داخل أداة KS المتوافقة."):stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
- content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));item.append(visual,content);return item;
+ const h=text("h3",g.name);h.dir="auto";const p=text("p",published?(g.variants?.length>1?"اختر نسختك داخل أداة KS: "+g.variants.map(v=>variantNames[v.variant||""]).join("، "):"النسخة "+g.version+(g.variants?.[0]?.variant?" · "+variantNames[g.variants[0].variant]:"")+" متاحة داخل أداة KS المتوافقة."):stale?"تعذّر تأكيد الحالة الحالية.":"نعمل على تجهيز التعريب واختباره.");
+ content.append(status,h,p,text("span",published?"افتح مكتبة KS لتثبيت الحزمة المتوافقة":"حزمة التعريب غير متاحة بعد","locked"));if(published){const ask=text("button","طلب لغة أو لهجة أخرى","secondary ks-request-card-link");ask.type="button";ask.addEventListener("click",()=>globalThis.openKSSuggestion?.("locale",g.name));content.append(ask)}item.append(visual,content);return item;
 }
 function empty(title,description){
  const node=document.createElement("div");node.className="catalog-empty";
