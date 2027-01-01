@@ -7,6 +7,7 @@ on:
       - 'developing/*.txt'
       - '.github/scripts/ks_index.py'
       - '.github/scripts/catalog.pub'
+      - '.github/workflows/catalog.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,17 +18,51 @@ jobs:
   index:
     if: github.ref == 'refs/heads/main' && github.repository == 'KhaloShow/KS-Game-Translator' && github.actor == 'KhaloShow'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install cryptography==45.0.7
-      - run: python .github/scripts/ks_index.py
-      - name: Commit only validated generated public index
+      - name: Regenerate and commit verified index (bounded retry)
+        shell: bash
         run: |
+          set -euo pipefail
           git config user.name 'KS catalog bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add packages/index.json
-          git add -u -- developing/
-          if ! git diff --cached --quiet; then git commit -m 'Refresh verified KS catalog' && git push; fi
+          for attempt in 1 2 3; do
+            # Only this ephemeral Actions checkout is reset. Never force-push.
+            git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+            git reset --hard refs/remotes/origin/main
+            python .github/scripts/ks_index.py
+            git add packages/index.json
+            git add -u -- developing/
+            if git diff --cached --quiet; then
+              echo "Verified catalog already up to date."
+              exit 0
+            fi
+            # Commit only the regenerated index and exact matched marker deletes.
+            python - <<'PY'
+          import pathlib, subprocess
+          fields=subprocess.check_output(['git','diff','--cached','--no-renames','--name-status','-z']).split(b'\0')
+          if fields[-1]!=b'' or len(fields[:-1])%2:
+              raise SystemExit('Unexpected staged change format')
+          for i in range(0,len(fields)-1,2):
+              status=fields[i].decode('ascii')
+              path=pathlib.PurePosixPath(fields[i+1].decode('utf-8'))
+              allowed=(str(path)=='packages/index.json' and status in ('A','M')) or (status=='D' and len(path.parts)==2 and path.parts[0]=='developing' and path.suffix=='.txt')
+              if not allowed:
+                  raise SystemExit('Unexpected staged change; refusing catalog commit')
+          PY
+            git commit -m 'Refresh verified KS catalog'
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            echo "Main advanced or push failed; regenerate from latest main (attempt $attempt of 3)."
+            sleep "$attempt"
+          done
+          echo "Catalog update did not succeed after three safe attempts." >&2
+          exit 1
