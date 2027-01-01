@@ -7,22 +7,26 @@ MAX_PACKAGE=90*1024*1024
 MAX_INDEX=2*1024*1024
 ROOT='https://raw.githubusercontent.com/KhaloShow/KS-Game-Translator/main/packages/'
 ART='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'
-ADAPTERS={'238320':'outlast-ue3-v1'}
-FILE_PREFIXES={'238320':'KSOutlast'}
+ADAPTERS={'238320':'outlast-ue3-v1','414700':'outlast2-ue3-v1'}
+FILE_PREFIXES={'238320':'KSOutlast','414700':'KSOutlast2'}
+VARIANTS={'ar-IQ','ar-SA','ar-EG','ar-AE','ar-KW','ar-JO','ar-QA','ar-MA','ar-LB','ar-SY','ar-OM','ar-BH','ar-DZ','ar-TN','ar-PS','ar-YE','ar-LY','ar-SD','ar-MR'}
 def fail(x): raise ValueError(x)
 def safe_id(x):return isinstance(x,str) and re.fullmatch(r'[1-9][0-9]{0,9}',x) and int(x)<=4294967295
 def canonical_filename(r):
     prefix=FILE_PREFIXES.get(r['id'])
     if not prefix:fail('unapproved adapter filename')
-    return prefix+'-v'+r['version']+'.kspack'
+    variant=r.get('variant','')
+    return prefix+('-'+variant if variant else '')+'-v'+r['version']+'.kspack'
 def validate_record(r):
     legacy={'schema','id','name','version','size','sha256','url','status','image','adapter'}
     activated=legacy|{'activation','file'}
-    if set(r) not in (legacy,activated) or type(r['schema']) is not int or r['schema']!=1 or not safe_id(r['id']):fail('invalid record fields')
+    if set(r) not in (legacy,activated,activated|{'variant'}) or type(r['schema']) is not int or r['schema']!=1 or not safe_id(r['id']):fail('invalid record fields')
     if not isinstance(r['name'],str) or not r['name'].strip() or len(r['name'])>160 or any(ord(c)<32 or 127<=ord(c)<=159 or c in '\u200b\u200c\u200d\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069' for c in r['name']):fail('invalid name')
     if not isinstance(r['version'],str) or not re.fullmatch(r'[0-9][A-Za-z0-9._-]{0,31}',r['version']) or '..' in r['version']:fail('invalid version')
     if type(r['size']) is not int or not 0<r['size']<=MAX_PACKAGE or not isinstance(r['sha256'],str) or not re.fullmatch('[a-f0-9]{64}',r['sha256']):fail('invalid payload metadata')
     if ADAPTERS.get(r['id'])!=r['adapter']:fail('unapproved adapter')
+    if r['id']=='414700' and r['name']!='Outlast 2':fail('invalid official game title')
+    if 'variant' in r and r['variant'] not in VARIANTS:fail('invalid localization variant')
     if r['image'] not in ('',ART+r['id']+'/library_600x900.jpg'):fail('untrusted artwork URL')
     if set(r)==legacy:
         if r['status']!='published' or r['url']!=ROOT+r['id']+'.kspack':fail('not a published legacy record')
@@ -46,9 +50,24 @@ def validate_inner(data,record):
     if len(data)!=record['size'] or hashlib.sha256(data).hexdigest()!=record['sha256']:fail('payload hash/size mismatch')
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         files=safe_zip(z,17,128*1024*1024)
-        if record['adapter']!='outlast-ue3-v1' or len(files)!=17:fail('unsupported package')
-        required={'patch/manifest.json','patch/OLGame/CookedPCConsole/Startup.upk','patch/OLGame/Localization/INT/OLGame.int'}
-        if not required.issubset(files) or any(x not in required and not x.startswith(('patch/OLGame/Localization/POL/','patch/Engine/Localization/POL/')) for x in files):fail('unexpected patch file')
+        if record['adapter']=='outlast-ue3-v1':
+            if len(files)!=17:fail('unsupported package')
+            required={'patch/manifest.json','patch/OLGame/CookedPCConsole/Startup.upk','patch/OLGame/Localization/INT/OLGame.int'}
+            if not required.issubset(files) or any(x not in required and not x.startswith(('patch/OLGame/Localization/POL/','patch/Engine/Localization/POL/')) for x in files):fail('unexpected patch file')
+        elif record['adapter']=='outlast2-ue3-v1':
+            required={'OLGame/Localization/INT/OLGame.int','OLGame/Localization/INT/OLSubtitles.int','OLGame/Localization/INT/OLNarrative.int','OLGame/CookedPCConsole/Startup.upk'}
+            allowed=required|{'OLGame/Localization/INT/GFxUI.int'}
+            if not 5<=len(files)<=6 or not {'patch/'+p for p in required}.issubset(files) or any(x!='patch/manifest.json' and x not in {'patch/'+p for p in allowed} for x in files):fail('unexpected Outlast 2 patch files')
+            if z.getinfo('patch/manifest.json').file_size>65536:fail('manifest too large')
+            m=json.loads(z.read('patch/manifest.json'))
+            if m.get('app_id')!='414700' or m.get('game')!='Outlast 2' or m.get('locale') not in ('ar',record.get('variant','')) or not isinstance(m.get('files'),list) or len(m['files'])+1!=len(files):fail('invalid Outlast 2 manifest')
+            targets=set()
+            for f in m['files']:
+                if not isinstance(f,dict) or f.get('target') not in allowed or f.get('source')!=f.get('target') or f['target'] in targets or not re.fullmatch('[a-f0-9]{64}',f.get('sha256','')) or not re.fullmatch('[a-f0-9]{64}',f.get('patch_sha256','')):fail('invalid Outlast 2 manifest file')
+                targets.add(f['target'])
+                if hashlib.sha256(z.read('patch/'+f['target'])).hexdigest()!=f['patch_sha256']:fail('Outlast 2 patch digest mismatch')
+            if not required.issubset(targets):fail('missing Outlast 2 target')
+        else:fail('unsupported package')
         # Read all entries, checking CRC before index accepts the upload.
         if z.testzip() is not None:fail('corrupt patch archive')
 def inspect_container(path,pub):
@@ -144,14 +163,17 @@ def resolve_steam(marker):
 def matches_marker(marker,records):
     name=normalized_name(marker['name'])
     options=[r for r in records if normalized_name(r['name'])==name and (not marker['id'] or r['id']==marker['id'])]
-    return len(options)==1
+    return len({r['id'] for r in options})==1
 def generate(folder,pub,developing=None,artwork_resolver=resolve_steam):
     paths=sorted(folder.glob('*.kspack'))
     if len(paths)>500:fail('too many games')
     records=[inspect_container(p,pub) for p in paths]
     verified=[verify_record(e,pub) for e in records]
-    ids=[r['id'] for r in verified]
-    if len(ids)!=len(set(ids)):fail('multiple files for same game ID; keep one approved package per game')
+    keys=[(r['id'],r.get('variant','')) for r in verified]
+    if len(keys)!=len(set(keys)):fail('multiple files for same game and localization variant')
+    names={}
+    for r in verified:
+        if names.setdefault(r['id'], normalized_name(r['name']))!=normalized_name(r['name']):fail('game variants must have identical official names')
     markers=[];remove=[];seen=set();lookups=0
     if developing is not None:
         markerpaths=sorted(developing.glob('*.txt'))
