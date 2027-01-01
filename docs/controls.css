@@ -1,0 +1,38 @@
+/* Native values are retained for progressive enhancement; the popup is rendered inside KS. */
+.ks-select{position:relative;width:100%;min-width:0;direction:rtl;color:#f5f0ff}
+.ks-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:50px;padding:11px 14px;border:1px solid #72558c;border-radius:12px;background:linear-gradient(155deg,#21172f,#151120);color:inherit;text-align:start;font:inherit;cursor:pointer;box-shadow:0 3px 10px #05040a44;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.ks-select-trigger:hover,.ks-select-open .ks-select-trigger{border-color:#ba93ff;background:#2a1c40;box-shadow:0 0 0 3px #a96eff15}
+.ks-select-trigger:focus-visible{outline:2px solid #d2adff;outline-offset:3px}
+.ks-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.ks-select-value{min-width:0;overflow-wrap:anywhere}
+.ks-select-arrow{width:10px;height:10px;flex:none;border-inline-end:2px solid #d5b5ff;border-bottom:2px solid #d5b5ff;transform:rotate(45deg) translateY(-3px);transition:transform .2s ease}
+.ks-select-open .ks-select-arrow{transform:rotate(225deg) translateY(-2px)}
+.ks-select-menu{position:absolute;z-index:25;inset-inline:0;inset-block-start:calc(100% + 7px);padding:6px;border:1px solid #795ba0;border-radius:14px;box-shadow:0 16px 42px #000b,0 0 26px #9854eb19;background:#21162f;max-height:min(260px,45vh);overflow:auto;color-scheme:dark;scrollbar-color:#8754bd #21162f;animation:ks-control-in .15s ease-out}
+.ks-select-menu[hidden]{display:none!important}
+.ks-select-option{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;width:100%;min-height:44px;border:1px solid transparent;border-radius:9px;background:transparent;color:#eee5ff;padding:9px 11px;font:inherit;cursor:pointer}
+.ks-select-option:hover,.ks-select-option.ks-option-active{background:#3a2858;border-color:#78579c}
+.ks-select-option[aria-selected=true]{color:#f1e6ff;background:#37234f}
+.ks-select-option:disabled{opacity:.45;cursor:not-allowed}
+.ks-option-check{width:15px;height:15px;flex:none}
+.ks-select-option[aria-selected=true] .ks-option-check{border:solid #d1b0ff;border-width:0 2px 2px 0;width:7px;height:13px;transform:rotate(45deg);margin-inline:4px}
+.ks-request-dialog{background:linear-gradient(155deg,#2a1b3c,#171221 70%);border-color:#8d62c2;border-radius:24px;padding:0;box-shadow:0 24px 90px #000c,0 0 44px #8850c327;color-scheme:dark;max-height:min(90vh,90dvh);scrollbar-color:#8754bd #21162f}
+.ks-request-dialog::backdrop{background:#07040cbb;backdrop-filter:blur(6px)}
+.ks-request-dialog[open]{animation:ks-control-in .2s ease-out}
+.ks-request-head{padding:20px 22px 15px;border-bottom:1px solid #694e852f;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.ks-request-heading{display:flex;align-items:center;gap:12px}
+.ks-request-heading img{width:43px;height:43px;object-fit:contain}
+.ks-request-head h2{margin:0;font-size:1.4rem}
+.ks-request-close{width:42px;height:42px;flex:none;border:1px solid #725287;background:#241832;color:#ead8ff;border-radius:12px;font:inherit;font-size:25px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.ks-request-close:hover{background:#482b60;border-color:#cba8ff}
+.ks-request-content{padding:16px 22px 23px}
+.ks-request-content>p:first-child{margin-top:0}
+.ks-request-dialog input{background:linear-gradient(160deg,#241832,#181124);border-radius:12px;min-height:50px}
+.ks-request-dialog input:hover,.ks-request-dialog input:focus{border-color:#b18de9}
+.ks-request-dialog .ks-select-menu{position:relative;inset:auto;margin-top:7px}
+.ks-request-dialog .ks-request-actions{justify-content:flex-end;gap:12px}
+.ks-request-dialog .ks-request-error:empty{display:none}
+.release-modal{color-scheme:dark;scrollbar-color:#8754bd #21162f;max-height:min(90vh,90dvh)}
+.release-close:focus-visible,.ks-request-close:focus-visible{outline:2px solid #d2adff;outline-offset:3px}
+@keyframes ks-control-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.ks-request-head{padding:15px 17px 12px}.ks-request-content{padding:14px 17px 18px}.ks-request-dialog .ks-request-actions{display:grid;grid-template-columns:1fr}.ks-request-dialog .ks-request-actions .primary,.ks-request-dialog .ks-request-actions .secondary{width:100%;min-height:48px}.ks-select-menu{max-height:40vh}}
+@media(prefers-reduced-motion:reduce){.ks-select-trigger,.ks-select-arrow{transition:none}.ks-select-menu,.ks-request-dialog[open]{animation:none}}

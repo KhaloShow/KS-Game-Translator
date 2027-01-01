@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="library.css?v=3">
 <style>
 .ks-request-dialog{width:min(92vw,520px);max-height:90vh;overflow:auto;background:#211a30;color:#fff;border:1px solid #735994;border-radius:20px;padding:25px;box-shadow:0 18px 80px #000c}.ks-request-dialog::backdrop{background:rgba(5,3,12,.76)}.ks-request-dialog h2{font-size:1.45rem;margin:0 0 9px}.ks-request-dialog label{display:block;margin:13px 0 5px;font-weight:600}.ks-request-dialog input,.ks-request-dialog select{width:100%;padding:12px;border:1px solid #735994;color:inherit;background:#161220;border-radius:10px;font:inherit;box-sizing:border-box;color-scheme:dark}.ks-request-dialog :focus-visible{outline:2px solid #c8a6ff;outline-offset:2px}.ks-request-dialog p{color:#d5c8e6;line-height:1.65}.ks-request-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.ks-request-actions .primary,.ks-request-actions .secondary{font:inherit;cursor:pointer}.ks-request-dialog [hidden]{display:none!important}.ks-request-card-link{margin-top:7px;font:inherit;cursor:pointer;text-align:center}.ks-request-error{color:#ffc6c6!important}
-</style></head>
+</style><link rel="stylesheet" href="controls.css?v=1">
+</head>
 <body>
 <a href="#main" class="skip">انتقل إلى المحتوى</a>
 <header class="top">
@@ -211,15 +212,15 @@
   <a class="primary" href="https://github.com/KhaloShow/KS-Game-Translator/releases/download/v0.12.23/KSTranslator-v0.12.23.exe"><span class="cta-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span> تنزيل الإصدار <bdi>0.12.23</bdi></a>
 </section>
 </main>
-<dialog id="ks-request-dialog" class="ks-request-dialog" aria-labelledby="ks-request-title"><h2 id="ks-request-title">المقترحات</h2><p>افتح مسودة طلب عامة على GitHub وراجعها قبل إرسالها بنفسك.</p>
-<form id="ks-request-form"><label for="ks-request-type">نوع الطلب</label><select id="ks-request-type"><option value="game">اقتراح لعبة جديدة</option><option value="locale">طلب لغة أو لهجة للعبة</option></select>
+<dialog id="ks-request-dialog" class="ks-request-dialog" aria-labelledby="ks-request-title"><div class="ks-request-head"><div class="ks-request-heading"><img src="ks-logo.png" alt="" width="43" height="43"><h2 id="ks-request-title">المقترحات</h2></div><button class="ks-request-close" id="ks-request-close" type="button" aria-label="إغلاق">×</button></div><div class="ks-request-content"><p>افتح مسودة طلب عامة على GitHub وراجعها قبل إرسالها بنفسك.</p>
+<form id="ks-request-form" novalidate><label for="ks-request-type">نوع الطلب</label><select id="ks-request-type"><option value="game">اقتراح لعبة جديدة</option><option value="locale">طلب لغة أو لهجة للعبة</option></select>
 <label for="ks-request-game">اسم اللعبة</label><input id="ks-request-game" dir="auto" required maxlength="100" autocomplete="off" placeholder="مثلاً: Outlast 2">
 <div id="ks-request-language-row" hidden><label for="ks-request-language">اللغة أو اللهجة المطلوبة</label><input id="ks-request-language" dir="auto" maxlength="50" autocomplete="off" placeholder="مثلاً: المصرية، اليابانية، 한국어، Español"></div>
-<p>يمكنك كتابة أي لغة أو لهجة. لا تكتب روابط أو ملفات أو معلومات خاصة؛ لن يتم نشر الطلب تلقائياً.</p><p id="ks-request-error" role="alert" class="ks-request-error"></p><div class="ks-request-actions"><button type="button" id="ks-request-cancel" class="secondary">إلغاء</button><button type="submit" class="primary">فتح مسودة GitHub ↗</button></div></form></dialog>
+<p>يمكنك كتابة أي لغة أو لهجة. لا تكتب روابط أو ملفات أو معلومات خاصة؛ لن يتم نشر الطلب تلقائياً.</p><p id="ks-request-error" role="alert" class="ks-request-error"></p><div class="ks-request-actions"><button type="button" id="ks-request-cancel" class="secondary">إلغاء</button><button type="submit" class="primary">فتح مسودة GitHub ↗</button></div></form></div></dialog>
 <script src="suggestions.js?v=1" defer></script>
 
 <dialog class="release-modal" id="release-details" aria-labelledby="release-title">
- <div class="release-top"><span class="release-brand"><img src="ks-logo.png" alt="" width="68" height="68"><span>تفاصيل الإصدار</span></span><button class="release-close" type="button" aria-label="إغلاق" title="إغلاق">×</button></div>
+ <div class="release-top"><span class="release-brand"><img src="ks-logo.png" alt="" width="68" height="68"><span>تفاصيل الإصدار</span></span><button class="release-close" type="button" aria-label="إغلاق">×</button></div>
  <div class="release-body"><p class="release-badge"><span class="signal"></span> إصدار رسمي</p><h2 id="release-title">KS <bdi id="release-version">0.12.23</bdi></h2>
  <div class="release-meta"><div><small>النظام</small><strong id="release-system">ويندوز 64 بت</strong></div><div><small>حجم التنزيل</small><strong dir="ltr" id="release-size">8.51 MB</strong></div></div>
  <h3>ما الجديد؟</h3><ul id="release-notes" class="release-notes"><li><span aria-hidden="true">✓</span>فصل حزم تعريب الألعاب عن المثبّت</li><li><span aria-hidden="true">✓</span>التحقق من توقيع فهرس الألعاب والتحديثات</li><li><span aria-hidden="true">✓</span>فحص التحديث التلقائي واليدوي</li><li><span aria-hidden="true">✓</span>حفظ النسخ الاحتياطية واستعادة ملفات اللغة</li></ul>
@@ -309,5 +310,6 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStars()});
 })();
 </script><script src="catalog.js?v=11" defer></script>
+<script src="controls.js?v=1" defer></script>
 </body>
 </html>
